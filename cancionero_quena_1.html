@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cancionero de Quena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700;900&family=Mulish:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #161A2E;
+    --panel: #1F2440;
+    --panel-alt: #262C4E;
+    --marigold: #E8A33D;
+    --cochinilla: #C13E4A;
+    --turquesa: #3FA9A0;
+    --ink: #F3EFE3;
+    --ink-dim: #9096B4;
+    --line: #33395E;
+    --hole-open: #262C4E;
+    --hole-filled: #E8A33D;
+    --hole-half: linear-gradient(90deg, #E8A33D 50%, #262C4E 50%);
+    --radius: 14px;
+    --sidebar-w: 250px;
+    --display: 'Bitter', serif;
+    --body: 'Mulish', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+  a{color:var(--marigold);}
+  ::selection{background:var(--cochinilla); color:var(--ink);}
+  ::-webkit-scrollbar{height:8px; width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:8px;}
+
+  /* ---------- LAYOUT ---------- */
+  .app{display:flex; min-height:100vh;}
+
+  .sidebar{
+    width:var(--sidebar-w);
+    flex:0 0 var(--sidebar-w);
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    position:sticky;
+    top:0;
+    height:100vh;
+    overflow-y:auto;
+    padding:26px 20px;
+  }
+  .brand{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:1.25rem;
+    margin:0 0 4px;
+    line-height:1.15;
+  }
+  .brand span{color:var(--marigold);}
+  .brand-sub{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    color:var(--ink-dim);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    margin:0 0 30px;
+  }
+  .nav-heading{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin:22px 0 8px;
+  }
+  .nav-heading:first-of-type{margin-top:0;}
+  .nav-link{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    color:var(--ink-dim);
+    font-family:var(--body);
+    font-size:0.95rem;
+    font-weight:600;
+    padding:10px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-bottom:2px;
+    transition:background 0.15s ease, color 0.15s ease;
+  }
+  .nav-link:hover{background:var(--panel-alt); color:var(--ink);}
+  .nav-link.active{background:var(--cochinilla); color:var(--ink);}
+  .nav-link:focus-visible{outline:2px solid var(--turquesa); outline-offset:2px;}
+  .nav-link .dot{width:6px; height:6px; border-radius:50%; background:currentColor; opacity:0.6; flex:0 0 auto;}
+
+  .main{flex:1; min-width:0;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .wrap{max-width:880px; margin:0 auto; padding:0 32px;}
+
+  /* mobile: sidebar becomes a horizontal top bar */
+  @media (max-width: 860px){
+    .app{flex-direction:column;}
+    .sidebar{
+      width:100%; flex:none; height:auto; position:sticky; top:0; z-index:10;
+      display:flex; align-items:center; gap:18px;
+      padding:14px 18px; overflow-x:auto; white-space:nowrap;
+      border-right:none; border-bottom:1px solid var(--line);
+    }
+    .brand-block{display:flex; flex-direction:column; margin-right:8px;}
+    .brand{font-size:1.05rem;}
+    .brand-sub{margin:0;}
+    .nav-heading{display:none;}
+    .nav-scroll{display:flex; gap:6px;}
+    .nav-link{white-space:nowrap; margin-bottom:0;}
+    .wrap{padding:0 20px;}
+  }
+
+  /* ---------- HERO (intro view) ---------- */
+  .hero{
+    padding:56px 0 40px;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(232,163,61,0.16), transparent 55%),
+      radial-gradient(ellipse at 90% 0%, rgba(193,62,74,0.14), transparent 50%);
+  }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--turquesa);
+    margin:0 0 18px;
+  }
+  h1{
+    font-family:var(--display);
+    font-weight:900;
+    font-size:clamp(2.1rem, 4.6vw, 3.6rem);
+    line-height:1.05;
+    margin:0 0 18px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{font-style:normal; color:var(--marigold);}
+  .hero p.lede{font-size:1.1rem; max-width:600px; color:var(--ink-dim); margin:0;}
+
+  section{padding:0 0 56px;}
+  .section-head{max-width:600px; margin:0 0 32px;}
+  h2{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(1.5rem, 2.6vw, 2rem);
+    margin:0 0 10px;
+  }
+  .section-head p{color:var(--ink-dim); margin:0; font-size:1rem;}
+
+  .theory-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:36px; align-items:start;}
+  @media (max-width: 700px){ .theory-grid{grid-template-columns:1fr;} }
+  .theory-grid h3{font-family:var(--display); font-size:1.1rem; color:var(--marigold); margin:0 0 8px;}
+  .theory-block{margin-bottom:26px;}
+  .theory-block p{color:var(--ink-dim); margin:0; font-size:0.96rem;}
+
+  .legend{
+    display:flex; gap:20px; flex-wrap:wrap;
+    padding:16px 18px; background:var(--panel);
+    border:1px solid var(--line); border-radius:var(--radius); margin:0 0 24px;
+  }
+  .legend-item{display:flex; align-items:center; gap:10px; font-size:0.9rem; color:var(--ink-dim);}
+  .legend .hole{width:16px; height:16px;}
+
+  /* ---------- HOLE / NOTE COMPONENT ---------- */
+  .hole{width:15px; height:15px; border-radius:50%; border:1.5px solid var(--marigold); background:var(--hole-open); margin:0 auto;}
+  .hole.filled{background:var(--hole-filled);}
+  .hole.half{background:var(--hole-half);}
+
+  /* El pulgar tapa un orificio trasero: se dibuja como un rombo, separado
+     de la columna de 6 orificios delanteros para no confundirlo con ellos. */
+  .hole.thumb{
+    border-radius:3px;
+    transform:rotate(45deg);
+    width:13px; height:13px;
+    border-color:var(--turquesa);
+  }
+  .hole.thumb.filled{background:var(--turquesa);}
+  .thumb-row{margin-bottom:3px;}
+  .thumb-sep{
+    width:1px; height:7px;
+    background:var(--line);
+    margin:0 auto;
+  }
+
+  .note-btn{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    background:none; border:none; cursor:pointer;
+    padding:10px 8px 12px; border-radius:10px; color:var(--ink);
+    font-family:var(--mono); flex:0 0 auto;
+    transition:background 0.15s ease, transform 0.15s ease;
+  }
+  .note-btn:hover{background:var(--panel-alt); transform:translateY(-2px);}
+  .note-btn:focus-visible{outline:2px solid var(--turquesa); outline-offset:2px;}
+  .note-btn .label{font-size:0.8rem; font-weight:700; letter-spacing:0.02em;}
+  .note-btn .holes{display:flex; flex-direction:column; gap:3px;}
+  .note-btn.playing{background:var(--cochinilla);}
+  .note-btn.playing .label{color:var(--ink);}
+  .note-btn.altered .label{color:var(--cochinilla);}
+
+  .scale-card{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:28px 24px 22px;}
+  .scale-card-head{display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; flex-wrap:wrap;}
+  .scale-card-head h3{font-family:var(--display); margin:0; font-size:1.15rem;}
+  .play-scale-btn{
+    font-family:var(--mono); font-size:0.82rem; background:var(--marigold); color:#1a1300;
+    border:none; padding:9px 16px; border-radius:999px; cursor:pointer; font-weight:700;
+    letter-spacing:0.02em; transition:transform 0.15s ease, background 0.15s ease;
+  }
+  .play-scale-btn:hover{background:#f3b455; transform:scale(1.03);}
+  .play-scale-btn:active{transform:scale(0.97);}
+  .scale-row{display:flex; gap:4px; overflow-x:auto; padding:6px 4px 4px; justify-content:space-between;}
+  .scale-hint{font-size:0.84rem; color:var(--ink-dim); margin-top:12px;}
+
+  /* ---------- SONG VIEW ---------- */
+  .song-header{padding:56px 0 8px;}
+  .song-title{
+    font-family:var(--display); font-weight:900;
+    font-size:clamp(2rem, 4.2vw, 3rem); margin:0 0 6px; line-height:1.05;
+  }
+  .song-composer{color:var(--ink-dim); margin:0 0 18px; font-size:1rem;}
+  .song-meta{display:flex; gap:20px; flex-wrap:wrap; margin-bottom:14px; font-family:var(--mono); font-size:0.82rem; color:var(--turquesa);}
+  .transparency{
+    font-size:0.87rem; color:var(--ink-dim);
+    border-left:3px solid var(--cochinilla); padding:8px 0 8px 16px; margin:0 0 8px;
+  }
+
+  .phrase-group{margin-bottom:34px;}
+  .phrase-group h4{font-family:var(--display); font-size:1.02rem; color:var(--marigold); margin:0 0 4px;}
+  .phrase-group .phrase-sub{font-size:0.86rem; color:var(--ink-dim); margin:0 0 12px;}
+  .phrase-row{
+    display:flex; gap:2px; overflow-x:auto;
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:10px 8px; margin-bottom:10px;
+  }
+  .repeat-note{font-size:0.8rem; color:var(--ink-dim); font-style:italic; margin:-2px 0 10px;}
+
+  footer{padding:30px 0 60px; color:var(--ink-dim); font-size:0.86rem;}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <nav class="sidebar" aria-label="Navegación del cancionero">
+    <div class="brand-block">
+      <p class="brand">Cancionero <span>de Quena</span></p>
+      <p class="brand-sub">Quena en Sol</p>
+    </div>
+
+    <div class="nav-scroll">
+      <p class="nav-heading">General</p>
+      <button class="nav-link active" data-view="intro"><span class="dot"></span>Introducción</button>
+
+      <p class="nav-heading">Canciones</p>
+      <div id="songNavList"></div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ================= INTRO VIEW ================= -->
+    <div class="view active" id="view-intro">
+      <header class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Antes de tocar</p>
+          <h1>Las notas que respira<br><em>el viento andino.</em></h1>
+          <p class="lede">Postura, digitación y la técnica de medio agujero — todo lo que necesitas antes de abrir una canción.</p>
+        </div>
+      </header>
+
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>Cómo funciona tu quena</h2>
+            <p>7 orificios (pulgar + 6 delanteros). Tapando todos consigues la tónica — la nota más grave — y vas destapando uno por uno para subir la escala.</p>
+          </div>
+
+          <div class="theory-grid">
+            <div>
+              <div class="theory-block">
+                <h3>Postura y embocadura</h3>
+                <p>Se sostiene inclinada hacia abajo, apoyando la muesca justo bajo el labio inferior. Sopla un chorro fino dirigido al borde — al principio saldrá más aire que sonido, y eso es normal.</p>
+              </div>
+              <div class="theory-block">
+                <h3>Registro agudo</h3>
+                <p>Misma digitación que el registro grave, pero con más presión de aire y la quena algo más vertical. El salto de octava es cuestión de aire, no de dedos.</p>
+              </div>
+              <div class="theory-block">
+                <h3>La nota alterada (medio agujero)</h3>
+                <p>Algunas melodías necesitan una nota fuera de la escala natural. Se consigue destapando <em>a medias</em> un orificio, dejando escapar aire por una rendija. Aparece marcada en <span style="color:var(--cochinilla)">rojo</span> en cada canción.</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="legend">
+                <div class="legend-item"><div class="hole filled"></div> Tapado</div>
+                <div class="legend-item"><div class="hole"></div> Destapado</div>
+                <div class="legend-item"><div class="hole half"></div> Medio agujero</div>
+                <div class="legend-item"><div class="hole thumb filled" style="margin:0;"></div> Pulgar (orificio trasero)</div>
+              </div>
+
+              <div class="scale-card">
+                <div class="scale-card-head">
+                  <h3>Escala completa — tócala</h3>
+                  <button class="play-scale-btn" id="playScaleBtn">▶ Reproducir</button>
+                </div>
+                <div class="scale-row" id="scaleRow"></div>
+                <p class="scale-hint">Toca cualquier nota para escuchar su sonido junto a la digitación.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="wrap"><p>Elige una canción en el menú de la izquierda para empezar a practicar.</p></div>
+      </footer>
+    </div>
+
+    <!-- ================= SONG VIEWS (generadas por JS) ================= -->
+    <div id="songViewsContainer"></div>
+
+  </main>
+</div>
+
+<script>
+// ---------- Datos de notas: digitación + frecuencia (Hz) ----------
+const NOTES = {
+  "SOL":  { pattern:[1,1,1,1,1,1,1], freq:392.00 },
+  "LA":   { pattern:[1,1,1,1,1,1,0], freq:440.00 },
+  "SI":   { pattern:[1,1,1,1,1,0,0], freq:493.88 },
+  "DO":   { pattern:[1,1,1,1,0,0,0], freq:523.25 },
+  "RE":   { pattern:[1,1,1,0,0,0,0], freq:587.33 },
+  "RE#":  { pattern:[1,1,1,"half",0,0,0], freq:622.25 },
+  "MI":   { pattern:[1,1,0,0,0,0,0], freq:659.25 },
+  "FA#":  { pattern:[1,0,0,0,0,0,0], freq:739.99 },
+  "SOL*": { pattern:[0,0,0,0,0,0,0], freq:783.99 },
+};
+const SCALE_ORDER = ["SOL","LA","SI","DO","RE","MI","FA#","SOL*"];
+
+// ---------- Cancionero: cada canción es un objeto en este arreglo ----------
+const SONGS = [
+  {
+    id: "condor-pasa",
+    title: "El Cóndor Pasa",
+    composer: "Daniel Alomía Robles · tema tradicional andino",
+    transparency: "Transcripción tradicional para quena, transportada una quinta arriba para calzar con la afinación en Sol. El ritmo exacto no está anotado — acompáñate de una grabación de referencia mientras sigues la digitación aquí.",
+    groups: [
+      {
+        section: "Introducción",
+        phrases: [
+          { notes: ["MI"] },
+          { notes: ["RE","MI","RE","SI","LA","SOL","LA","SI"] },
+          { notes: ["SI","SI","SI","DO","LA","SI","LA","SOL","FA#","SOL","MI"] },
+        ]
+      },
+      {
+        section: "Yaraví (tema principal)",
+        note: "La parte que todos reconocen. Tócala lento, prestando atención a las notas en rojo.",
+        phrases: [
+          { notes: ["SI","MI","RE#","MI","FA#","SOL","FA#","SOL","LA","SI","RE","SI","MI","RE","SI"] },
+          { notes: ["SI","LA","SOL","MI","SOL","LA","SI","MI","RE#","MI","RE#","MI","RE#","MI","SOL","MI","RE","MI","RE","SI"] },
+          { notes: ["SOL","LA","SI","MI","RE#","MI","RE#","MI","RE#","MI","SOL","MI","RE","MI","RE","SI","SI","LA","SOL","MI","SOL","MI","SOL","MI","LA","SI"] },
+        ]
+      },
+      {
+        section: "Pasacalle",
+        note: "Parte rítmica, más rápida.",
+        phrases: [
+          { notes: ["MI","MI","MI","MI","MI","MI","MI"] },
+          { notes: ["SI","MI","RE#","MI","FA#","SOL","FA#","SOL","LA","SI","RE","SI","LA","SOL","MI","SI","MI"], repeatNote: "Esta frase se repite 3-4 veces con pequeñas variaciones" },
+          { notes: ["SI","LA","SI","LA","SOL","MI","SOL","MI","SOL","MI","SOL","LA","SI","MI"] },
+        ]
+      }
+    ]
+  }
+];
+
+// ---------- Audio ----------
+let audioCtx;
+function playTone(freq){
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.7);
+}
+
+// ---------- Construir un botón de nota ----------
+function buildNoteButton(noteName){
+  const data = NOTES[noteName];
+  const btn = document.createElement("button");
+  btn.className = "note-btn" + (noteName === "RE#" ? " altered" : "");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Nota " + noteName + ", tocar sonido");
+
+  const label = document.createElement("div");
+  label.className = "label";
+  label.textContent = noteName;
+
+  const holes = document.createElement("div");
+  holes.className = "holes";
+  data.pattern.forEach((state, i) => {
+    const h = document.createElement("div");
+    // Fix: pattern uses 1/0 (truthy/falsy), not strict booleans — use truthy check.
+    const cls = state === "half" ? " half" : (state ? " filled" : "");
+    if (i === 0){
+      h.className = "hole thumb" + cls;
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "thumb-row";
+      thumbWrap.appendChild(h);
+      holes.appendChild(thumbWrap);
+      const sep = document.createElement("div");
+      sep.className = "thumb-sep";
+      holes.appendChild(sep);
+    } else {
+      h.className = "hole" + cls;
+      holes.appendChild(h);
+    }
+  });
+
+  btn.appendChild(label);
+  btn.appendChild(holes);
+
+  btn.addEventListener("click", () => {
+    playTone(data.freq);
+    btn.classList.add("playing");
+    setTimeout(() => btn.classList.remove("playing"), 260);
+  });
+
+  return btn;
+}
+
+// ---------- Escala interactiva (vista Introducción) ----------
+const scaleRow = document.getElementById("scaleRow");
+SCALE_ORDER.forEach(n => scaleRow.appendChild(buildNoteButton(n)));
+
+document.getElementById("playScaleBtn").addEventListener("click", async () => {
+  const buttons = scaleRow.querySelectorAll(".note-btn");
+  for (let i = 0; i < buttons.length; i++){
+    const n = SCALE_ORDER[i];
+    playTone(NOTES[n].freq);
+    buttons[i].classList.add("playing");
+    await new Promise(r => setTimeout(r, 320));
+    buttons[i].classList.remove("playing");
+  }
+});
+
+// ---------- Construir cada vista de canción + su entrada en el menú ----------
+const songNavList = document.getElementById("songNavList");
+const songViewsContainer = document.getElementById("songViewsContainer");
+
+SONGS.forEach(song => {
+  // Entrada de navegación
+  const navBtn = document.createElement("button");
+  navBtn.className = "nav-link";
+  navBtn.dataset.view = "song-" + song.id;
+  navBtn.innerHTML = '<span class="dot"></span>' + song.title;
+  songNavList.appendChild(navBtn);
+
+  // Vista de la canción
+  const view = document.createElement("div");
+  view.className = "view";
+  view.id = "view-song-" + song.id;
+
+  const header = document.createElement("div");
+  header.className = "wrap song-header";
+  header.innerHTML = `
+    <h2 class="song-title">${song.title}</h2>
+    <p class="song-composer">${song.composer}</p>
+    <p class="transparency">${song.transparency}</p>
+  `;
+  view.appendChild(header);
+
+  const body = document.createElement("div");
+  body.className = "wrap";
+
+  song.groups.forEach(group => {
+    const groupEl = document.createElement("div");
+    groupEl.className = "phrase-group";
+
+    const h4 = document.createElement("h4");
+    h4.textContent = group.section;
+    groupEl.appendChild(h4);
+
+    if (group.note){
+      const sub = document.createElement("p");
+      sub.className = "phrase-sub";
+      sub.textContent = group.note;
+      groupEl.appendChild(sub);
+    }
+
+    group.phrases.forEach(phrase => {
+      const row = document.createElement("div");
+      row.className = "phrase-row";
+      phrase.notes.forEach(n => row.appendChild(buildNoteButton(n)));
+      groupEl.appendChild(row);
+
+      if (phrase.repeatNote){
+        const rn = document.createElement("p");
+        rn.className = "repeat-note";
+        rn.textContent = phrase.repeatNote;
+        groupEl.appendChild(rn);
+      }
+    });
+
+    body.appendChild(groupEl);
+  });
+
+  view.appendChild(body);
+  songViewsContainer.appendChild(view);
+});
+
+// ---------- Navegación entre vistas ----------
+function showView(viewKey){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-link").forEach(b => b.classList.remove("active"));
+
+  const target = document.getElementById("view-" + viewKey);
+  const navBtn = document.querySelector('.nav-link[data-view="' + viewKey + '"]');
+  if (target) target.classList.add("active");
+  if (navBtn) navBtn.classList.add("active");
+
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".nav-link");
+  if (!btn) return;
+  showView(btn.dataset.view);
+});
+</script>
+
+</body>
+</html>
